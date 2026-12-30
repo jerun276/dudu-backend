@@ -3,12 +3,13 @@ using CupidLearn.Application.Abstractions;
 using CupidLearn.Application.Contracts.Content;
 using CupidLearn.Application.Exceptions;
 using CupidLearn.Domain.Content;
+using CupidLearn.Infrastructure.Caching;
 using CupidLearn.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
 namespace CupidLearn.Infrastructure.Services;
 
-public class ContentAdminService(AppDbContext db) : IContentAdminService
+public class ContentAdminService(AppDbContext db, ContentCacheManager contentCache) : IContentAdminService
 {
     public async Task<ActivityTypeResponse> CreateActivityTypeAsync(ActivityTypeCreateRequest request, CancellationToken ct)
     {
@@ -37,6 +38,7 @@ public class ContentAdminService(AppDbContext db) : IContentAdminService
 
         db.ActivityTypes.Add(type);
         await db.SaveChangesAsync(ct);
+        contentCache.InvalidateAll();
 
         return ToActivityTypeResponse(type);
     }
@@ -68,6 +70,7 @@ public class ContentAdminService(AppDbContext db) : IContentAdminService
         type.UpdatedAt = DateTimeOffset.UtcNow;
 
         await db.SaveChangesAsync(ct);
+        contentCache.InvalidateAll();
 
         return ToActivityTypeResponse(type);
     }
@@ -82,6 +85,7 @@ public class ContentAdminService(AppDbContext db) : IContentAdminService
 
         db.ActivityTypes.Remove(type);
         await db.SaveChangesAsync(ct);
+        contentCache.InvalidateAll();
     }
 
     public async Task<ModuleResponse> CreateModuleAsync(ModuleCreateV2Request request, CancellationToken ct)
@@ -101,6 +105,7 @@ public class ContentAdminService(AppDbContext db) : IContentAdminService
 
         db.Modules.Add(module);
         await db.SaveChangesAsync(ct);
+        contentCache.InvalidateAll();
 
         return new ModuleResponse(module.Id, module.LevelId, module.Name, module.OrderIndex);
     }
@@ -116,6 +121,7 @@ public class ContentAdminService(AppDbContext db) : IContentAdminService
         module.Name = request.Name.Trim();
         module.OrderIndex = request.OrderIndex;
         await db.SaveChangesAsync(ct);
+        contentCache.InvalidateAll();
 
         return new ModuleResponse(module.Id, module.LevelId, module.Name, module.OrderIndex);
     }
@@ -144,6 +150,7 @@ public class ContentAdminService(AppDbContext db) : IContentAdminService
         db.Modules.Remove(module);
 
         await db.SaveChangesAsync(ct);
+        contentCache.InvalidateAll();
     }
 
     public async Task<LessonResponse> CreateLessonAsync(Guid moduleId, LessonCreateRequest request, CancellationToken ct)
@@ -166,6 +173,7 @@ public class ContentAdminService(AppDbContext db) : IContentAdminService
 
         db.Lessons.Add(lesson);
         await db.SaveChangesAsync(ct);
+        contentCache.InvalidateAll();
 
         return ToLessonResponse(lesson);
     }
@@ -185,6 +193,7 @@ public class ContentAdminService(AppDbContext db) : IContentAdminService
         lesson.UpdatedAt = DateTimeOffset.UtcNow;
 
         await db.SaveChangesAsync(ct);
+        contentCache.InvalidateAll();
 
         return ToLessonResponse(lesson);
     }
@@ -209,6 +218,7 @@ public class ContentAdminService(AppDbContext db) : IContentAdminService
         db.Lessons.Remove(lesson);
 
         await db.SaveChangesAsync(ct);
+        contentCache.InvalidateAll();
     }
 
     public async Task<ActivityResponse> CreateActivityAsync(Guid lessonId, ActivityCreateRequest request, CancellationToken ct)
@@ -232,6 +242,7 @@ public class ContentAdminService(AppDbContext db) : IContentAdminService
 
         db.LessonActivities.Add(activity);
         await db.SaveChangesAsync(ct);
+        contentCache.InvalidateAll();
 
         return ToActivityResponse(activity);
     }
@@ -252,6 +263,7 @@ public class ContentAdminService(AppDbContext db) : IContentAdminService
         activity.UpdatedAt = DateTimeOffset.UtcNow;
 
         await db.SaveChangesAsync(ct);
+        contentCache.InvalidateAll();
 
         return ToActivityResponse(activity);
     }
@@ -266,6 +278,7 @@ public class ContentAdminService(AppDbContext db) : IContentAdminService
 
         db.LessonActivities.Remove(activity);
         await db.SaveChangesAsync(ct);
+        contentCache.InvalidateAll();
     }
 
     public async Task<QuizResponse> CreateQuizAsync(Guid lessonId, QuizCreateRequest request, CancellationToken ct)
@@ -284,6 +297,7 @@ public class ContentAdminService(AppDbContext db) : IContentAdminService
 
         db.Quizzes.Add(quiz);
         await db.SaveChangesAsync(ct);
+        contentCache.InvalidateAll();
 
         return new QuizResponse(quiz.Id, quiz.LessonId, quiz.Title);
     }
@@ -298,6 +312,7 @@ public class ContentAdminService(AppDbContext db) : IContentAdminService
 
         quiz.Title = request.Title.Trim();
         await db.SaveChangesAsync(ct);
+        contentCache.InvalidateAll();
 
         return new QuizResponse(quiz.Id, quiz.LessonId, quiz.Title);
     }
@@ -315,6 +330,7 @@ public class ContentAdminService(AppDbContext db) : IContentAdminService
         db.Quizzes.Remove(quiz);
 
         await db.SaveChangesAsync(ct);
+        contentCache.InvalidateAll();
     }
 
     public async Task<QuizQuestionResponse> CreateQuizQuestionAsync(Guid quizId, QuizQuestionCreateRequest request, CancellationToken ct)
@@ -345,6 +361,7 @@ public class ContentAdminService(AppDbContext db) : IContentAdminService
 
         db.QuizQuestions.Add(q);
         await db.SaveChangesAsync(ct);
+        contentCache.InvalidateAll();
 
         return new QuizQuestionResponse(q.Id, q.QuizId, q.Prompt, q.OptionA, q.OptionB, q.OptionC, q.OptionD, q.CorrectOption, q.CreatedAt, q.UpdatedAt);
     }
@@ -372,6 +389,7 @@ public class ContentAdminService(AppDbContext db) : IContentAdminService
         q.UpdatedAt = DateTimeOffset.UtcNow;
 
         await db.SaveChangesAsync(ct);
+        contentCache.InvalidateAll();
 
         return new QuizQuestionResponse(q.Id, q.QuizId, q.Prompt, q.OptionA, q.OptionB, q.OptionC, q.OptionD, q.CorrectOption, q.CreatedAt, q.UpdatedAt);
     }
@@ -386,6 +404,7 @@ public class ContentAdminService(AppDbContext db) : IContentAdminService
 
         db.QuizQuestions.Remove(q);
         await db.SaveChangesAsync(ct);
+        contentCache.InvalidateAll();
     }
 
     private static LessonResponse ToLessonResponse(Lesson x) => new(

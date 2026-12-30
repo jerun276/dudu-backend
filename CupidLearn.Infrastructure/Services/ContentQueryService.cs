@@ -3,30 +3,38 @@ using CupidLearn.Application.Abstractions;
 using CupidLearn.Application.Contracts.Content;
 using CupidLearn.Application.Exceptions;
 using CupidLearn.Domain.Content;
+using CupidLearn.Infrastructure.Caching;
 using CupidLearn.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
 namespace CupidLearn.Infrastructure.Services;
 
-public class ContentQueryService(AppDbContext db) : IContentQueryService
+public class ContentQueryService(AppDbContext db, ContentCacheManager contentCache) : IContentQueryService
 {
-    public async Task<List<ActivityTypeResponse>> ListActivityTypesAsync(CancellationToken ct)
+    public Task<List<ActivityTypeResponse>> ListActivityTypesAsync(CancellationToken ct)
     {
-        var types = await db.ActivityTypes.AsNoTracking().OrderBy(x => x.DisplayName).ToListAsync(ct);
-        return types.Select(ToActivityTypeResponse).ToList();
+        return contentCache.GetOrCreateAsync("content:activity-types", async () =>
+        {
+            var types = await db.ActivityTypes.AsNoTracking().OrderBy(x => x.DisplayName).ToListAsync(ct);
+            return types.Select(ToActivityTypeResponse).ToList();
+        });
     }
 
-    public async Task<List<LevelResponse>> ListLevelsAsync(string? language, CancellationToken ct)
+    public Task<List<LevelResponse>> ListLevelsAsync(string? language, CancellationToken ct)
     {
-        var query = db.Levels.AsQueryable();
-        if (!string.IsNullOrWhiteSpace(language))
+        var normalizedLang = string.IsNullOrWhiteSpace(language) ? "all" : language.Trim();
+        return contentCache.GetOrCreateAsync($"content:levels:{normalizedLang}", async () =>
         {
-            var lang = language.Trim();
-            query = query.Where(x => x.Language == lang);
-        }
+            var query = db.Levels.AsNoTracking().AsQueryable();
+            if (!string.IsNullOrWhiteSpace(language))
+            {
+                var lang = language.Trim();
+                query = query.Where(x => x.Language == lang);
+            }
 
-        var levels = await query.OrderBy(x => x.Name).ToListAsync(ct);
-        return levels.Select(x => new LevelResponse(x.Id, x.Language, x.Name)).ToList();
+            var levels = await query.OrderBy(x => x.Name).ToListAsync(ct);
+            return levels.Select(x => new LevelResponse(x.Id, x.Language, x.Name)).ToList();
+        });
     }
 
     public async Task<LevelResponse> GetLevelByIdAsync(Guid levelId, CancellationToken ct)
@@ -40,16 +48,19 @@ public class ContentQueryService(AppDbContext db) : IContentQueryService
         return new LevelResponse(level.Id, level.Language, level.Name);
     }
 
-    public async Task<List<ModuleResponse>> ListModulesByLevelAsync(Guid levelId, CancellationToken ct)
+    public Task<List<ModuleResponse>> ListModulesByLevelAsync(Guid levelId, CancellationToken ct)
     {
-        var levelExists = await db.Levels.AnyAsync(x => x.Id == levelId, ct);
-        if (!levelExists)
+        return contentCache.GetOrCreateAsync($"content:modules:{levelId}", async () =>
         {
-            throw new NotFoundException("Level not found");
-        }
+            var levelExists = await db.Levels.AsNoTracking().AnyAsync(x => x.Id == levelId, ct);
+            if (!levelExists)
+            {
+                throw new NotFoundException("Level not found");
+            }
 
-        var modules = await db.Modules.Where(x => x.LevelId == levelId).OrderBy(x => x.OrderIndex).ToListAsync(ct);
-        return modules.Select(x => new ModuleResponse(x.Id, x.LevelId, x.Name, x.OrderIndex)).ToList();
+            var modules = await db.Modules.AsNoTracking().Where(x => x.LevelId == levelId).OrderBy(x => x.OrderIndex).ToListAsync(ct);
+            return modules.Select(x => new ModuleResponse(x.Id, x.LevelId, x.Name, x.OrderIndex)).ToList();
+        });
     }
 
     public async Task<ModuleResponse> GetModuleByIdAsync(Guid moduleId, CancellationToken ct)
@@ -63,16 +74,19 @@ public class ContentQueryService(AppDbContext db) : IContentQueryService
         return new ModuleResponse(module.Id, module.LevelId, module.Name, module.OrderIndex);
     }
 
-    public async Task<List<LessonResponse>> ListLessonsByModuleAsync(Guid moduleId, CancellationToken ct)
+    public Task<List<LessonResponse>> ListLessonsByModuleAsync(Guid moduleId, CancellationToken ct)
     {
-        var moduleExists = await db.Modules.AnyAsync(x => x.Id == moduleId, ct);
-        if (!moduleExists)
+        return contentCache.GetOrCreateAsync($"content:lessons:{moduleId}", async () =>
         {
-            throw new NotFoundException("Module not found");
-        }
+            var moduleExists = await db.Modules.AsNoTracking().AnyAsync(x => x.Id == moduleId, ct);
+            if (!moduleExists)
+            {
+                throw new NotFoundException("Module not found");
+            }
 
-        var lessons = await db.Lessons.Where(x => x.ModuleId == moduleId).OrderBy(x => x.OrderIndex).ToListAsync(ct);
-        return lessons.Select(ToLessonResponse).ToList();
+            var lessons = await db.Lessons.AsNoTracking().Where(x => x.ModuleId == moduleId).OrderBy(x => x.OrderIndex).ToListAsync(ct);
+            return lessons.Select(ToLessonResponse).ToList();
+        });
     }
 
     public async Task<LessonResponse> GetLessonByIdAsync(Guid lessonId, CancellationToken ct)
@@ -86,16 +100,19 @@ public class ContentQueryService(AppDbContext db) : IContentQueryService
         return ToLessonResponse(lesson);
     }
 
-    public async Task<List<ActivityResponse>> ListActivitiesByLessonAsync(Guid lessonId, CancellationToken ct)
+    public Task<List<ActivityResponse>> ListActivitiesByLessonAsync(Guid lessonId, CancellationToken ct)
     {
-        var lessonExists = await db.Lessons.AnyAsync(x => x.Id == lessonId, ct);
-        if (!lessonExists)
+        return contentCache.GetOrCreateAsync($"content:activities:{lessonId}", async () =>
         {
-            throw new NotFoundException("Lesson not found");
-        }
+            var lessonExists = await db.Lessons.AsNoTracking().AnyAsync(x => x.Id == lessonId, ct);
+            if (!lessonExists)
+            {
+                throw new NotFoundException("Lesson not found");
+            }
 
-        var activities = await db.LessonActivities.Where(x => x.LessonId == lessonId).OrderBy(x => x.OrderIndex).ToListAsync(ct);
-        return activities.Select(ToActivityResponse).ToList();
+            var activities = await db.LessonActivities.AsNoTracking().Where(x => x.LessonId == lessonId).OrderBy(x => x.OrderIndex).ToListAsync(ct);
+            return activities.Select(ToActivityResponse).ToList();
+        });
     }
 
     public async Task<ActivityResponse> GetActivityByIdAsync(Guid activityId, CancellationToken ct)
@@ -109,28 +126,34 @@ public class ContentQueryService(AppDbContext db) : IContentQueryService
         return ToActivityResponse(activity);
     }
 
-    public async Task<List<QuizResponse>> ListQuizzesByLessonAsync(Guid lessonId, CancellationToken ct)
+    public Task<List<QuizResponse>> ListQuizzesByLessonAsync(Guid lessonId, CancellationToken ct)
     {
-        var lessonExists = await db.Lessons.AnyAsync(x => x.Id == lessonId, ct);
-        if (!lessonExists)
+        return contentCache.GetOrCreateAsync($"content:quizzes:{lessonId}", async () =>
         {
-            throw new NotFoundException("Lesson not found");
-        }
+            var lessonExists = await db.Lessons.AsNoTracking().AnyAsync(x => x.Id == lessonId, ct);
+            if (!lessonExists)
+            {
+                throw new NotFoundException("Lesson not found");
+            }
 
-        var quizzes = await db.Quizzes.Where(x => x.LessonId == lessonId).OrderBy(x => x.Title).ToListAsync(ct);
-        return quizzes.Select(x => new QuizResponse(x.Id, x.LessonId, x.Title)).ToList();
+            var quizzes = await db.Quizzes.AsNoTracking().Where(x => x.LessonId == lessonId).OrderBy(x => x.Title).ToListAsync(ct);
+            return quizzes.Select(x => new QuizResponse(x.Id, x.LessonId, x.Title)).ToList();
+        });
     }
 
-    public async Task<List<QuizQuestionResponse>> ListQuestionsByQuizAsync(Guid quizId, CancellationToken ct)
+    public Task<List<QuizQuestionResponse>> ListQuestionsByQuizAsync(Guid quizId, CancellationToken ct)
     {
-        var quizExists = await db.Quizzes.AnyAsync(x => x.Id == quizId, ct);
-        if (!quizExists)
+        return contentCache.GetOrCreateAsync($"content:quiz-questions:{quizId}", async () =>
         {
-            throw new NotFoundException("Quiz not found");
-        }
+            var quizExists = await db.Quizzes.AsNoTracking().AnyAsync(x => x.Id == quizId, ct);
+            if (!quizExists)
+            {
+                throw new NotFoundException("Quiz not found");
+            }
 
-        var questions = await db.QuizQuestions.Where(x => x.QuizId == quizId).OrderBy(x => x.CreatedAt).ToListAsync(ct);
-        return questions.Select(ToQuestionResponse).ToList();
+            var questions = await db.QuizQuestions.AsNoTracking().Where(x => x.QuizId == quizId).OrderBy(x => x.CreatedAt).ToListAsync(ct);
+            return questions.Select(ToQuestionResponse).ToList();
+        });
     }
 
     public async Task<QuizResponse> GetQuizByIdAsync(Guid quizId, CancellationToken ct)

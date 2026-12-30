@@ -1,5 +1,6 @@
 using Amazon.S3;
 using CupidLearn.Infrastructure.Auth;
+using CupidLearn.Infrastructure.Caching;
 using CupidLearn.Infrastructure.Data;
 using CupidLearn.Infrastructure.Email;
 using CupidLearn.Infrastructure.Seeding;
@@ -27,6 +28,9 @@ public static class DependencyInjection
         });
 
         services.AddJwtModule(configuration);
+
+        services.AddMemoryCache();
+        services.AddSingleton<ContentCacheManager>();
 
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IOtpService, OtpService>();

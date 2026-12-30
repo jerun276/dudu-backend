@@ -2,12 +2,13 @@ using CupidLearn.Application.Abstractions;
 using CupidLearn.Application.Contracts.Content;
 using CupidLearn.Application.Exceptions;
 using CupidLearn.Domain.Content;
+using CupidLearn.Infrastructure.Caching;
 using CupidLearn.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
 namespace CupidLearn.Infrastructure.Services;
 
-public class ContentService(AppDbContext db) : IContentService
+public class ContentService(AppDbContext db, ContentCacheManager contentCache) : IContentService
 {
     public async Task<List<LevelResponse>> ListLevelsAsync(CancellationToken ct)
     {
@@ -62,6 +63,7 @@ public class ContentService(AppDbContext db) : IContentService
 
         db.Levels.Add(level);
         await db.SaveChangesAsync(ct);
+        contentCache.InvalidateAll();
 
         return ToResponse(level);
     }
@@ -78,6 +80,7 @@ public class ContentService(AppDbContext db) : IContentService
         level.Name = request.Name.Trim();
 
         await db.SaveChangesAsync(ct);
+        contentCache.InvalidateAll();
 
         return ToResponse(level);
     }
@@ -110,6 +113,7 @@ public class ContentService(AppDbContext db) : IContentService
         db.Levels.Remove(level);
 
         await db.SaveChangesAsync(ct);
+        contentCache.InvalidateAll();
     }
 
     public async Task<ModuleResponse> CreateModuleAsync(Guid levelId, ModuleCreateRequest request, CancellationToken ct)
@@ -129,6 +133,7 @@ public class ContentService(AppDbContext db) : IContentService
 
         db.Modules.Add(module);
         await db.SaveChangesAsync(ct);
+        contentCache.InvalidateAll();
 
         return ToResponse(module);
     }
@@ -149,6 +154,7 @@ public class ContentService(AppDbContext db) : IContentService
 
         db.Exams.Add(exam);
         await db.SaveChangesAsync(ct);
+        contentCache.InvalidateAll();
 
         return ToResponse(exam);
     }

@@ -1,5 +1,4 @@
 @model CupidLearn.Web.Models.LoginViewModel
-@inject IConfiguration Configuration
 @{
     ViewData["Title"] = "Admin Login";
     Layout = null;
@@ -63,25 +62,7 @@
                     Sign in
                 </button>
             </form>
-
-            <div class="mt-6 pt-5 border-t border-slate-100">
-                <p class="text-xs text-slate-400 mb-2">Default credentials</p>
-                <div class="bg-slate-50 rounded-xl px-4 py-3 space-y-1">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs text-slate-500">Email</span>
-                        <span class="text-xs font-mono font-medium text-slate-700">admin@cupid.local</span>
-                    </div>
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs text-slate-500">Password</span>
-                        <span class="text-xs font-mono font-medium text-slate-700">AdminPassword123!</span>
-                    </div>
-                </div>
-            </div>
         </div>
-
-        <p class="text-center text-xs text-slate-400 mt-4">
-            API: <span class="font-mono">@Configuration["Api:BaseUrl"]</span>
-        </p>
     </div>
 
     <partial name="_ValidationScriptsPartial" />

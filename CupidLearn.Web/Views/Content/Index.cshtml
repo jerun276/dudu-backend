@@ -323,7 +323,12 @@
                     <!-- Language filter -->
                     <form method="get">
                         <div class="flex gap-2">
-                            <input name="language" value="@Model.Language" class="@inputCls flex-1" placeholder="Language (e.g., Tamil)" />
+                            <select name="language" class="@inputCls flex-1 bg-white">
+                                <option value="" selected="@(string.IsNullOrWhiteSpace(Model.Language) ? "selected" : null)">All languages</option>
+                                <option value="en" selected="@(Model.Language == "en" ? "selected" : null)">English (en)</option>
+                                <option value="ta" selected="@(Model.Language == "ta" ? "selected" : null)">Tamil (ta)</option>
+                                <option value="si" selected="@(Model.Language == "si" ? "selected" : null)">Sinhala (si)</option>
+                            </select>
                             <button type="submit" class="@btnPrimary">Load</button>
                         </div>
                     </form>
@@ -331,7 +336,11 @@
                     <form asp-action="CreateLevel" method="post" class="space-y-2">
                         @Html.AntiForgeryToken()
                         <div class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Create Level</div>
-                        <input name="Language" value="@Model.Language" class="@inputCls" placeholder="Language" />
+                        <select name="Language" class="@inputCls bg-white">
+                            <option value="en" selected="@(Model.Language == "en" ? "selected" : null)">English (en)</option>
+                            <option value="ta" selected="@(Model.Language == "ta" ? "selected" : null)">Tamil (ta)</option>
+                            <option value="si" selected="@(Model.Language == "si" ? "selected" : null)">Sinhala (si)</option>
+                        </select>
                         <div class="flex gap-2">
                             <input name="Name" class="@inputCls flex-1" placeholder="Level name" />
                             <button type="submit" class="@btnPrimary">Add</button>
@@ -368,7 +377,11 @@
                                         @Html.AntiForgeryToken()
                                         <input type="hidden" name="Id" value="@lvl.Id" />
                                         <input name="Name" value="@lvl.Name" class="@inputCls" placeholder="Name" />
-                                        <input name="Language" value="@lvl.Language" class="@inputCls" placeholder="Language" />
+                                        <select name="Language" class="@inputCls bg-white">
+                                            <option value="en" selected="@(lvl.Language == "en" ? "selected" : null)">English (en)</option>
+                                            <option value="ta" selected="@(lvl.Language == "ta" ? "selected" : null)">Tamil (ta)</option>
+                                            <option value="si" selected="@(lvl.Language == "si" ? "selected" : null)">Sinhala (si)</option>
+                                        </select>
                                         <div class="flex justify-end">
                                             <button type="submit" class="@btnPrimary">Save</button>
                                         </div>

@@ -1,15 +1,23 @@
+@model CupidLearn.Web.Models.AdminDashboardViewModel
 @{
     ViewData["Title"] = "Dashboard";
 }
 
 <div class="space-y-6">
 
+    @if (!string.IsNullOrWhiteSpace(Model.Error))
+    {
+        <div class="bg-amber-50 border border-amber-200 text-amber-700 text-sm px-4 py-3 rounded-xl">
+            @Model.Error
+        </div>
+    }
+
     <!-- Welcome Banner -->
     <div class="bg-gradient-to-r from-indigo-600 to-indigo-500 rounded-2xl p-6 text-white">
         <div class="flex items-start justify-between">
             <div>
-                <h2 class="text-xl font-bold mb-1">Welcome back, Admin 👋</h2>
-                <p class="text-indigo-100 text-sm">Manage your content, users, and subscriptions from here.</p>
+                <h2 class="text-xl font-bold mb-1">Welcome back, Admin</h2>
+                <p class="text-indigo-100 text-sm">Live overview of CupidLearn users, curriculum, and subscriptions.</p>
             </div>
             <span class="inline-flex items-center px-3 py-1 rounded-full bg-white/20 text-white text-xs font-medium">
                 Admin
@@ -17,55 +25,99 @@
         </div>
     </div>
 
-    <!-- Stat Cards -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <a asp-controller="Content" asp-action="Index"
-           class="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 hover:shadow-md hover:border-indigo-100 transition-all group">
-            <div class="flex items-center gap-4">
-                <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center flex-shrink-0 group-hover:bg-indigo-100 transition-colors">
-                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                    </svg>
-                </div>
-                <div>
-                    <div class="text-xs text-slate-400 font-medium uppercase tracking-wide">Content</div>
-                    <div class="font-semibold text-slate-800 mt-0.5">Levels · Modules · Lessons</div>
-                    <div class="text-xs text-indigo-500 mt-1">Manage →</div>
-                </div>
-            </div>
+    <!-- Live KPI Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <a asp-controller="Users" asp-action="Index"
+           class="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 hover:shadow-md hover:border-indigo-100 transition-all">
+            <div class="text-xs text-slate-400 font-medium uppercase tracking-wide">Total Users</div>
+            <div class="text-3xl font-bold text-slate-900 mt-1">@Model.TotalUsers</div>
+            <div class="text-xs text-indigo-600 mt-2">View users →</div>
         </a>
 
         <a asp-controller="Content" asp-action="Index"
-           class="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 hover:shadow-md hover:border-violet-100 transition-all group">
-            <div class="flex items-center gap-4">
-                <div class="w-11 h-11 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center flex-shrink-0 group-hover:bg-violet-100 transition-colors">
-                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                </div>
-                <div>
-                    <div class="text-xs text-slate-400 font-medium uppercase tracking-wide">Assessment</div>
-                    <div class="font-semibold text-slate-800 mt-0.5">Quizzes · Questions</div>
-                    <div class="text-xs text-violet-500 mt-1">Manage →</div>
-                </div>
-            </div>
+           class="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 hover:shadow-md hover:border-violet-100 transition-all">
+            <div class="text-xs text-slate-400 font-medium uppercase tracking-wide">Curriculum Levels</div>
+            <div class="text-3xl font-bold text-slate-900 mt-1">@Model.TotalLevels</div>
+            <div class="text-xs text-violet-600 mt-2">Manage content →</div>
+        </a>
+
+        <a asp-controller="Content" asp-action="Index"
+           class="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 hover:shadow-md hover:border-emerald-100 transition-all">
+            <div class="text-xs text-slate-400 font-medium uppercase tracking-wide">Activity Types</div>
+            <div class="text-3xl font-bold text-slate-900 mt-1">@Model.TotalActivityTypes</div>
+            <div class="text-xs text-emerald-600 mt-2">Configure templates →</div>
         </a>
 
         <a asp-controller="Billing" asp-action="Index"
-           class="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 hover:shadow-md hover:border-emerald-100 transition-all group">
-            <div class="flex items-center gap-4">
-                <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center flex-shrink-0 group-hover:bg-emerald-100 transition-colors">
-                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-                    </svg>
-                </div>
-                <div>
-                    <div class="text-xs text-slate-400 font-medium uppercase tracking-wide">Billing</div>
-                    <div class="font-semibold text-slate-800 mt-0.5">Subscriptions · Seats</div>
-                    <div class="text-xs text-emerald-500 mt-1">Manage →</div>
-                </div>
+           class="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 hover:shadow-md hover:border-amber-100 transition-all">
+            <div class="text-xs text-slate-400 font-medium uppercase tracking-wide">Active Languages</div>
+            <div class="text-3xl font-bold text-slate-900 mt-1">@Model.Languages.Count</div>
+            <div class="text-xs text-slate-500 mt-2">
+                @(Model.Languages.Count > 0 ? string.Join(" · ", Model.Languages.Select(l => l.ToUpperInvariant())) : "None configured")
             </div>
         </a>
+    </div>
+
+    <!-- Recent Users Table -->
+    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+            <h3 class="text-sm font-semibold text-slate-800">Recent Users</h3>
+            <a asp-controller="Users" asp-action="Index" class="text-xs font-medium text-indigo-600 hover:text-indigo-700">
+                View all →
+            </a>
+        </div>
+        @if (Model.RecentUsers.Count == 0)
+        {
+            <div class="p-6 text-sm text-slate-400 text-center">No users found.</div>
+        }
+        else
+        {
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead class="bg-slate-50 text-slate-500 uppercase text-xs tracking-wide">
+                        <tr>
+                            <th class="px-5 py-3 font-medium">User</th>
+                            <th class="px-5 py-3 font-medium">Role</th>
+                            <th class="px-5 py-3 font-medium">Joined</th>
+                            <th class="px-5 py-3 font-medium text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-sm">
+                        @foreach (var user in Model.RecentUsers)
+                        {
+                            var badgeCls = user.Role == "ADMIN"
+                                ? "bg-indigo-100 text-indigo-700"
+                                : user.Role == "TEACHER"
+                                    ? "bg-amber-100 text-amber-700"
+                                    : "bg-emerald-100 text-emerald-700";
+                            <tr class="hover:bg-slate-50">
+                                <td class="px-5 py-3">
+                                    <div class="font-medium text-slate-800">@user.Email</div>
+                                    @if (!string.IsNullOrWhiteSpace(user.FullName))
+                                    {
+                                        <div class="text-xs text-slate-400">@user.FullName</div>
+                                    }
+                                </td>
+                                <td class="px-5 py-3">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium @badgeCls">
+                                        @user.Role
+                                    </span>
+                                </td>
+                                <td class="px-5 py-3 text-slate-500 text-xs">
+                                    @user.CreatedAt.ToString("yyyy-MM-dd")
+                                </td>
+                                <td class="px-5 py-3 text-right">
+                                    <a asp-controller="Users" asp-action="Index" asp-route-selectedUserId="@user.UserId"
+                                       class="text-xs font-medium text-indigo-600 hover:text-indigo-800">
+                                        Inspect →
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
     </div>
 
     <!-- Quick Actions -->

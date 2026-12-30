@@ -45,7 +45,7 @@ public class OtpService(AppDbContext db, IEmailSender emailSender) : IOtpService
 
         await emailSender.SendAsync(
             toEmail: email,
-            subject: "CupidLearn OTP Verification",
+            subject: "DuduLearn OTP Verification",
             bodyText: $"Your OTP is: {otp}. It will expire in 10 minutes.",
             ct: ct);
 

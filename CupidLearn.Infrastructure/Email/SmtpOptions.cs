@@ -16,5 +16,5 @@ public sealed class SmtpOptions
 
     public string FromEmail { get; init; } = string.Empty;
 
-    public string FromName { get; init; } = "CupidLearn";
+    public string FromName { get; init; } = "DuduLearn";
 }

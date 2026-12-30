@@ -207,7 +207,7 @@ public class AuthService(AppDbContext db, JwtTokenService jwtTokenService, IEmai
 
         await emailSender.SendAsync(
             toEmail: email,
-            subject: "CupidLearn Password Reset",
+            subject: "DuduLearn Password Reset",
             bodyText: $"Your password reset OTP is: {otp}. It will expire in 10 minutes.",
             ct: ct);
 

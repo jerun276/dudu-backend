@@ -28,6 +28,15 @@ builder.Services.AddSession(options =>
 
 builder.Services.AddTransient<CupidLearn.Web.Services.TokenRefreshHandler>();
 
+builder.Services.AddHttpClient("CupidLearnApiAuth", client =>
+{
+    var baseUrl = builder.Configuration["Api:BaseUrl"];
+    if (!string.IsNullOrWhiteSpace(baseUrl))
+    {
+        client.BaseAddress = new Uri(baseUrl);
+    }
+});
+
 builder.Services.AddHttpClient("CupidLearnApi", client =>
 {
     var baseUrl = builder.Configuration["Api:BaseUrl"];

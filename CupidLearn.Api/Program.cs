@@ -37,6 +37,8 @@ if (File.Exists(envPath))
 
 builder.Services.AddControllers();
 
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("DevCors", policy =>
@@ -45,6 +47,17 @@ builder.Services.AddCors(options =>
             .AllowAnyOrigin()
             .AllowAnyHeader()
             .AllowAnyMethod();
+    });
+
+    options.AddPolicy("ProdCors", policy =>
+    {
+        if (allowedOrigins.Length > 0)
+        {
+            policy
+                .WithOrigins(allowedOrigins)
+                .AllowAnyHeader()
+                .AllowAnyMethod();
+        }
     });
 });
 
@@ -82,19 +95,22 @@ using (var scope = app.Services.CreateScope())
     await seeder.SeedAsync(CancellationToken.None);
 }
 
-app.UseDeveloperExceptionPage(); // UNCONDITIONAL for debugging post-login crash
 app.UseGlobalExceptionHandling();
-app.UseCors("DevCors"); // UNCONDITIONAL for testing from browser/mobile
 
-app.UseSwagger();
-app.UseSwaggerUI(c =>
+if (app.Environment.IsDevelopment())
 {
-    c.SwaggerEndpoint("/swagger/v1/swagger.json", "Cupid Learn API v1");
-    c.RoutePrefix = "swagger";
-});
-
-if (!app.Environment.IsDevelopment())
+    app.UseDeveloperExceptionPage();
+    app.UseCors("DevCors");
+    app.UseSwagger();
+    app.UseSwaggerUI(c =>
+    {
+        c.SwaggerEndpoint("/swagger/v1/swagger.json", "Cupid Learn API v1");
+        c.RoutePrefix = "swagger";
+    });
+}
+else
 {
+    app.UseCors("ProdCors");
     app.UseHttpsRedirection();
 }
 

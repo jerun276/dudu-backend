@@ -39,8 +39,8 @@ public class TokenRefreshHandler(IHttpContextAccessor httpContextAccessor, IHttp
             return response;
         }
 
-        // Call the refresh endpoint
-        var refreshClient = httpClientFactory.CreateClient("CupidLearnApi");
+        // Call the refresh endpoint using a plain client without TokenRefreshHandler to prevent recursion
+        var refreshClient = httpClientFactory.CreateClient("CupidLearnApiAuth");
         AuthPayload? payload = null;
 
         try

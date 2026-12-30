@@ -14,6 +14,13 @@ namespace CupidLearn.Infrastructure.Services;
 
 public class AuthService(AppDbContext db, JwtTokenService jwtTokenService, IEmailSender emailSender) : IAuthService
 {
+    private static readonly HashSet<string> AllowedSelfRegisterRoles = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "PARENT",
+        "STUDENT",
+        "TEACHER"
+    };
+
     private readonly PasswordHasher<AppUser> _passwordHasher = new();
 
     public async Task<AuthResponse> RegisterAsync(RegisterRequest request, CancellationToken ct)
@@ -26,11 +33,20 @@ public class AuthService(AppDbContext db, JwtTokenService jwtTokenService, IEmai
             throw new ConflictException("Email already registered");
         }
 
+        var requestedRole = string.IsNullOrWhiteSpace(request.Role)
+            ? "PARENT"
+            : request.Role.Trim().ToUpperInvariant();
+
+        if (!AllowedSelfRegisterRoles.Contains(requestedRole))
+        {
+            throw new ForbiddenException("Invalid role for self-registration");
+        }
+
         var user = new AppUser
         {
             Email = email,
             PhoneNo = request.PhoneNo,
-            Role = string.IsNullOrWhiteSpace(request.Role) ? "PARENT" : request.Role.Trim().ToUpperInvariant(),
+            Role = requestedRole,
             IsVerified = false
         };
 
@@ -219,9 +235,20 @@ public class AuthService(AppDbContext db, JwtTokenService jwtTokenService, IEmai
             throw new BadRequestException("Invalid or expired OTP");
         }
 
+        var now = DateTimeOffset.UtcNow;
         otpRow.IsVerified = true;
         user.PasswordHash = _passwordHasher.HashPassword(user, request.NewPassword);
-        user.UpdatedAt = DateTimeOffset.UtcNow;
+        user.UpdatedAt = now;
+
+        // Revoke all active refresh tokens for this user after password reset
+        var activeTokens = await db.RefreshTokens
+            .Where(x => x.UserId == user.Id && x.RevokedAt == null)
+            .ToListAsync(ct);
+
+        foreach (var token in activeTokens)
+        {
+            token.RevokedAt = now;
+        }
 
         await db.SaveChangesAsync(ct);
 

@@ -12,6 +12,7 @@
 
 ## Visual Studio Code
 .vscode/
+*.code-workspace
 
 ## JetBrains Rider
 .idea/
@@ -43,8 +44,7 @@ TestResults/
 publish/
 
 ## EF Core
-**/Migrations/*Designer.cs
-**/Migrations/*Snapshot.cs
+# Keep Migration Designer and ModelSnapshot files tracked in git
 
 ## Coverage
 coverage/
